@@ -52,9 +52,9 @@ taken from the tree's decision path.
 | `evaluate.py` | metrics | Huy |
 
 ## Workflow
-- Branch per person: `git checkout -b <name>/<feature>` → push → Pull Request into `main`. Khánh merges.
-- Don't change a function's signature or the column names in the docstrings without telling the group.
-- Order: (1) skeleton ✅ (2) `data.py`, `build_features`, `popularity_score` (3) `tree_score`, `train_tree`, `score`, `explain`, `app.py`, `evaluate.py`.
+- Each member worked on their own branch (`<name>/<feature>`) and opened a Pull Request into `main`; Khánh reviewed and merged.
+- Function signatures and column names were fixed in the skeleton so everyone could work in parallel.
+- Build order: skeleton → `data.py`, `build_features`, `popularity_score` → `tree_score`, `train_tree`, `score`, `explain`, `app.py`, `evaluate.py`.
 
 ## Team
 
