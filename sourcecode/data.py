@@ -6,7 +6,7 @@ from urllib.request import urlopen
 import pandas as pd
 
 URL = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
-DATA_DIR = Path(__file__).parent / "data" / "ml-latest-small"
+DATA_DIR = Path(__file__).parent.parent / "data" / "ml-latest-small"
 REQUIRED_FILES = ("movies.csv", "ratings.csv")
 
 
