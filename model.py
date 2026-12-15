@@ -1,12 +1,3 @@
-"""Per-user decision tree, final scoring, and explanations.
-
-  train_tree  OWNER: Khánh     tree_score  OWNER: Huy
-  score       OWNER: Khánh     explain     OWNER: Lộc
-
-Idea: for one user, label each movie they rated as liked (rating >= 4) or not,
-train a small DecisionTreeClassifier on the movie features, then rank unseen
-movies by  alpha * P(like) + (1 - alpha) * popularity, after filters.
-"""
 from dataclasses import dataclass, field
 
 import pandas as pd
@@ -17,14 +8,13 @@ LIKE_THRESHOLD = 4.0
 
 @dataclass
 class Filters:
-    genres: list[str] = field(default_factory=list)   # keep movies having ANY of these
+    genres: list[str] = field(default_factory=list)
     year_min: int | None = None
     year_max: int | None = None
-    min_ratings: int = 0                               # drop obscure movies
+    min_ratings: int = 0
 
 
 def feature_columns(features: pd.DataFrame) -> list[str]:
-    """Columns the tree trains on (everything in the feature table)."""
     return list(features.columns)
 
 
@@ -40,9 +30,11 @@ def train_tree(user_id: int, ratings: pd.DataFrame, features: pd.DataFrame,
 
 
 def tree_score(tree: DecisionTreeClassifier, features: pd.DataFrame) -> pd.Series:
-    """P(like) for every movie in `features`, indexed by movieId, in [0, 1].
-    Careful: predict_proba column order follows tree.classes_."""
-    raise NotImplementedError("TODO(Huy)")
+    classes = list(tree.classes_)
+    if 1 not in classes:
+        return pd.Series(0.0, index=features.index, name="tree")
+    proba = tree.predict_proba(features[feature_columns(features)])
+    return pd.Series(proba[:, classes.index(1)], index=features.index, name="tree")
 
 
 def score(user_id: int, ratings: pd.DataFrame, features: pd.DataFrame,
