@@ -19,6 +19,27 @@ streamlit run app.py     # demo
 python evaluate.py       # Precision@10 / Recall@10 table
 ```
 
+## Data
+`load_data()` downloads MovieLens latest-small automatically on first run.
+If the download fails (for example an SSL/certificate error on some networks),
+download it manually:
+
+1. Open https://files.grouplens.org/datasets/movielens/ml-latest-small.zip
+2. Unzip it so that `data/ml-latest-small/movies.csv` and `data/ml-latest-small/ratings.csv` exist.
+
+## Results
+Evaluated with `python evaluate.py` on 100 test users. Each user's model sees
+only their first 10 / 20 / 40 ratings, the rest are the test set, and movie
+features and popularity are computed from the other users only.
+
+![Evaluation results](images/evaluation_results.png)
+
+The hybrid model matches the popularity baseline on accuracy (Precision@10 ≈ 0.73–0.75,
+Recall@10 ≈ 0.18). Popularity is a strong baseline on MovieLens, and the per-user tree
+sees only 10–40 ratings. What the hybrid adds is personalisation, user filters
+(genre, year, minimum ratings) and a readable explanation for every recommendation,
+taken from the tree's decision path.
+
 ## Files and owners
 | File | Functions | Owner |
 |---|---|---|
