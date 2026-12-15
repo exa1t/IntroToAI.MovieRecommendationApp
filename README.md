@@ -1,4 +1,4 @@
-# Movie Recommender — IT3160E Introduction to AI
+# IT3160E Introduction to AI Project - Movie Recommendation App
 
 Hybrid recommender: a per-user **decision tree** predicts whether a user will
 like a movie from its features (genres, year, average rating, popularity), mixed
@@ -36,4 +36,10 @@ python evaluate.py       # Precision@10 / Recall@10 table
 - Order: (1) skeleton ✅ (2) `data.py`, `build_features`, `popularity_score` (3) `tree_score`, `train_tree`, `score`, `explain`, `app.py`, `evaluate.py`.
 
 ## Team
-Đào Gia Khánh (technical lead) · Huy · Long · Lộc
+
+| Member | Student ID | Role | Tasks |
+|---|---|---|---|---|
+| Dao Gia Khanh | 202516662 | Member | Project skeleton and module interfaces; `model.py`: `train_tree`, `score`, `tree_score`; fixed `data.py` to the data contract and integrated `evaluate.py`; repo setup, Git workflow, code reviews and merges; ran the evaluation; checked the technical content of the report and slides |
+| Nguyen Gia Huy | 20251666- | Member | `data.py`: MovieLens loading with automatic download; `evaluate.py`: evaluation protocol (popularity vs tree vs hybrid, Precision@10 / Recall@10 with 10/20/40 given ratings); wrote the report; slides 4–6 (system flow, decision tree, scoring and filters) |
+| Bui Duc Long | 202516666 | Member | `app.py`: Streamlit demo (user selection, genre/year/popularity filters, alpha slider, recommendation table with explanations); app screenshots for the report; slides 1–3 (title, problem, data) |
+| Le Xuan Loc | 202516665 | Member | `features.py`: `build_features` (genre one-hot, year, average rating, rating count), `popularity_score` (Bayesian weighted rating); `explain` (reasons from the tree's decision path); proofread the report; slides 7–9 (live demo, results, conclusion) | 
