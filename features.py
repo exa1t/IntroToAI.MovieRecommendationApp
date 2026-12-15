@@ -9,14 +9,26 @@ import pandas as pd
 
 
 def build_features(movies: pd.DataFrame, ratings: pd.DataFrame) -> pd.DataFrame:
-    """One row per movie. Compute avg_rating / n_ratings from `ratings`
-    (pass the TRAIN split, never test). Fill a missing year with the median."""
-    raise NotImplementedError("TODO(Lộc)")
+    movies = movies.set_index("movieId")
+    all_genres = sorted({g for genres in movies["genres"] for g in genres})
+    features = pd.DataFrame(
+        {f"genre_{g}": [int(g in genres) for genres in movies["genres"]] for g in all_genres},
+        index=movies.index,
+    )
+    features["year"] = movies["year"].fillna(movies["year"].median()).astype(int)
+
+    stats = ratings.groupby("movieId")["rating"].agg(["mean", "count"])
+    features["avg_rating"] = stats["mean"].reindex(features.index).fillna(stats["mean"].mean())
+    features["n_ratings"] = stats["count"].reindex(features.index).fillna(0).astype(int)
+    return features
 
 
 def popularity_score(features: pd.DataFrame, m: int = 20) -> pd.Series:
-    """Bayesian (IMDb-style) weighted rating, scaled to [0, 1]:
-        WR = v/(v+m) * R + m/(v+m) * C
-    v = n_ratings, R = avg_rating, C = mean rating over all movies.
-    Then min-max scale so it can be mixed with tree_score."""
-    raise NotImplementedError("TODO(Lộc)")
+    v = features["n_ratings"]
+    r = features["avg_rating"]
+    c = r.mean()
+    wr = v / (v + m) * r + m / (v + m) * c
+    spread = wr.max() - wr.min()
+    if spread == 0:
+        return pd.Series(0.0, index=features.index, name="popularity")
+    return ((wr - wr.min()) / spread).rename("popularity")
