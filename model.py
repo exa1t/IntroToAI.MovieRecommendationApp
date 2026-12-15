@@ -25,7 +25,7 @@ def train_tree(user_id: int, ratings: pd.DataFrame, features: pd.DataFrame,
         raise ValueError(f"user {user_id} has no ratings")
     X = features.loc[ur.movieId, feature_columns(features)]
     y = (ur.rating.to_numpy() >= LIKE_THRESHOLD).astype(int)
-    tree = DecisionTreeClassifier(max_depth = max_depth, min_samples_leaf= 5, class_weight="balanced", random_state=seed)
+    tree = DecisionTreeClassifier(criterion="entropy", max_depth=max_depth, min_samples_leaf=5, class_weight="balanced", random_state=seed)
     return tree.fit(X, y)
 
 
