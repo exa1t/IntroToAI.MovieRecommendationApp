@@ -55,7 +55,28 @@ def score(user_id: int, ratings: pd.DataFrame, features: pd.DataFrame,
 
 
 def explain(tree: DecisionTreeClassifier, features: pd.DataFrame, movie_id: int) -> str:
-    """Human-readable reason, from the tree's decision path for this movie, e.g.
-    "Recommended because: genre_Drama = 1, year > 1994, avg_rating > 3.8".
-    Hint: tree.decision_path(), tree.tree_.feature, tree.tree_.threshold."""
-    raise NotImplementedError("TODO(Lộc)")
+    names = feature_columns(features)
+    nodes = tree.decision_path(features.loc[[movie_id], names]).indices
+    t = tree.tree_
+    lower, upper = {}, {}
+    for node, child in zip(nodes[:-1], nodes[1:]):
+        name, cut = names[t.feature[node]], float(t.threshold[node])
+        if child == t.children_left[node]:
+            upper[name] = min(cut, upper.get(name, cut))
+        else:
+            lower[name] = max(cut, lower.get(name, cut))
+
+    reasons = []
+    for name in dict.fromkeys(names[t.feature[node]] for node in nodes[:-1]):
+        if name.startswith("genre_"):
+            reasons.append(f"{name} = {int(name in lower)}")
+            continue
+        for sign, bounds in ((">", lower), ("<=", upper)):
+            if name in bounds:
+                cut = bounds[name]
+                text = f"{cut:.2f}" if name == "avg_rating" else str(int(cut))
+                reasons.append(f"{name} {sign} {text}")
+
+    if not reasons:
+        return "Recommended because: it is popular (your ratings show no clear pattern yet)"
+    return "Recommended because: " + ", ".join(reasons)
