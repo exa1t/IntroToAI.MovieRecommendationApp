@@ -30,10 +30,13 @@ def feature_columns(features: pd.DataFrame) -> list[str]:
 
 def train_tree(user_id: int, ratings: pd.DataFrame, features: pd.DataFrame,
                max_depth: int = 4, seed: int = 42) -> DecisionTreeClassifier:
-    """Fit a tree on the movies `user_id` rated (X = features, y = rating >= 4).
-    Edge case: if the user has only one class, still return something usable
-    (e.g. DummyClassifier-like behaviour) so score() never crashes."""
-    raise NotImplementedError("TODO(Khánh)")
+    ur = ratings[(ratings.userId == user_id) & ratings.movieId.isin(features.index)]
+    if ur.empty:
+        raise ValueError(f"user {user_id} has no ratings")
+    X = features.loc[ur.movieId, feature_columns(features)]
+    y = (ur.rating.to_numpy() >= LIKE_THRESHOLD).astype(int)
+    tree = DecisionTreeClassifier(max_depth = max_depth, min_samples_leaf= 5, class_weight="balanced", random_state=seed)
+    return tree.fit(X, y)
 
 
 def tree_score(tree: DecisionTreeClassifier, features: pd.DataFrame) -> pd.Series:
@@ -45,14 +48,27 @@ def tree_score(tree: DecisionTreeClassifier, features: pd.DataFrame) -> pd.Serie
 def score(user_id: int, ratings: pd.DataFrame, features: pd.DataFrame,
           popularity: pd.Series, filters: Filters | None = None,
           alpha: float = 0.7, k: int = 10) -> pd.DataFrame:
-    """Top-k recommendations for `user_id`.
-    Steps: train_tree -> tree_score -> mix with popularity -> drop movies the
-    user already rated -> apply filters -> sort desc -> head(k).
-    Returns DataFrame indexed by movieId with columns
-        tree, popularity, final
-    """
-    raise NotImplementedError("TODO(Khánh)")
+    filters = filters or Filters()
+    tree = train_tree(user_id, ratings, features)
+    out = pd.DataFrame({"tree": tree_score(tree, features), "popularity": popularity.reindex(features.index).fillna(0.0)})
+    out["final"] = alpha * out["tree"] + (1 - alpha) * out["popularity"]
 
+    seen = ratings.loc[ratings.userId == user_id, "movieId"]
+    out = out.drop(index=seen, errors="ignore")
+
+    f = features.loc[out.index]
+    mask = pd.Series(True, index=out.index)
+    if filters.genres:
+        cols = [f"genre_{g}" for g in filters.genres if f"genre_{g}" in f.columns]
+        mask &= f[cols].sum(axis=1) > 0 if cols else False
+    if filters.year_min is not None:
+        mask &= f["year"] >= filters.year_min
+    if filters.year_max is not None:
+        mask &= f["year"] <= filters.year_max
+    if filters.min_ratings:
+        mask &= f["n_ratings"] >= filters.min_ratings
+
+    return out[mask].sort_values("final", ascending=False).head(k)
 
 def explain(tree: DecisionTreeClassifier, features: pd.DataFrame, movie_id: int) -> str:
     names = feature_columns(features)
