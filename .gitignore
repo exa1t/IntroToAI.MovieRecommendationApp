@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+.DS_Store
+# dataset is downloaded locally, not committed
+data/ml-latest-small/
+*.zip
