@@ -91,7 +91,7 @@ table = pd.DataFrame(
 st.subheader(f"Top {len(table)} recommendations")
 st.dataframe(
     table,
-    use_container_width=True,
+    
     column_config={
         "Year": st.column_config.NumberColumn("Year", format="%d"),
         "Final score": st.column_config.ProgressColumn(
